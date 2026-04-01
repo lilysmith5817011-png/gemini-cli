@@ -28,14 +28,23 @@ const Platform = {
   /** Returns a command to create an empty file. */
   touch(filePath: string) {
     return this.isWindows
-      ? { command: 'cmd.exe', args: ['/c', `type nul > "${filePath}"`] }
+      ? {
+          command: 'powershell.exe',
+          args: [
+            '-Command',
+            `New-Item -ItemType File -Force -Path "${filePath}"`,
+          ],
+        }
       : { command: 'touch', args: [filePath] };
   },
 
   /** Returns a command to read a file's content. */
   cat(filePath: string) {
     return this.isWindows
-      ? { command: 'cmd.exe', args: ['/c', `type "${filePath}"`] }
+      ? {
+          command: 'powershell.exe',
+          args: ['-Command', `Get-Content "${filePath}"`],
+        }
       : { command: 'cat', args: [filePath] };
   },
 
