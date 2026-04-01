@@ -7,6 +7,18 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ApiKeyAuthProvider } from './api-key-provider.js';
 
+vi.mock('./value-resolver.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./value-resolver.js')>();
+  return {
+    ...actual,
+    resolveAuthValue: vi.fn(async (val: string) => {
+      if (val === '!echo refreshed-key') return 'refreshed-key';
+      if (val === '!echo rotating-key') return 'rotating-key';
+      return actual.resolveAuthValue(val);
+    }),
+  };
+});
+
 describe('ApiKeyAuthProvider', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
