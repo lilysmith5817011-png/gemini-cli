@@ -113,4 +113,46 @@ describe('tracker_mode', () => {
       assertModelHasOutput(result);
     },
   });
+
+  evalTest('USUALLY_PASSES', {
+    name: 'should update the tracker in the same turn as the task completion (parallel updates)',
+    params: {
+      settings: { experimental: { taskTracker: true } },
+    },
+    files: FILES,
+    prompt:
+      'We have a bug in src/login.js: the password check is missing. Fix this bug. Then, create a new file src/auth.js that exports a simple verifyToken function. Please organize this into tasks and execute them.',
+    assert: async (rig, result) => {
+      await rig.waitForToolCall(TRACKER_CREATE_TASK_TOOL_NAME);
+      await rig.waitForToolCall(TRACKER_UPDATE_TASK_TOOL_NAME);
+
+      const toolLogs = rig.readToolLogs();
+
+      // Get the prompt ID of the fix for login.js
+      const loginEditCalls = toolLogs.filter(
+        (log) =>
+          (log.toolRequest.name === 'replace' ||
+            log.toolRequest.name === 'write_file') &&
+          log.toolRequest.args.includes('login.js'),
+      );
+
+      expect(loginEditCalls.length).toBeGreaterThan(0);
+      const loginEditPromptId =
+        loginEditCalls[loginEditCalls.length - 1].toolRequest.prompt_id;
+
+      // Verify there is an update to the tracker in the exact same turn
+      const parallelTrackerUpdates = toolLogs.filter(
+        (log) =>
+          log.toolRequest.name === TRACKER_UPDATE_TASK_TOOL_NAME &&
+          log.toolRequest.prompt_id === loginEditPromptId,
+      );
+
+      expect(
+        parallelTrackerUpdates.length,
+        'Expected tracker_update_task to be called in parallel with the login.js fix',
+      ).toBeGreaterThan(0);
+
+      assertModelHasOutput(result);
+    },
+  });
 });
