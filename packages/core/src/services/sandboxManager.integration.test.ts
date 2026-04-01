@@ -60,7 +60,10 @@ const Platform = {
     return this.isWindows
       ? {
           command: 'powershell.exe',
-          args: ['-Command', `Invoke-WebRequest -Uri ${url} -TimeoutSec 1`],
+          args: [
+            '-Command',
+            `Invoke-WebRequest -UseBasicParsing -Uri ${url} -TimeoutSec 1`,
+          ],
         }
       : { command: 'curl', args: ['-s', '--connect-timeout', '1', url] };
   },
