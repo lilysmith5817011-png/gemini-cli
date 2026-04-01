@@ -50,7 +50,7 @@ describe('worktree utilities', () => {
       } as never);
 
       const result = await getProjectRootForWorktree('/mock/project');
-      expect(result).toBe('/mock/project');
+      expect(result).toBe(path.resolve('/mock/project'));
       expect(execa).toHaveBeenCalledWith(
         'git',
         ['rev-parse', '--git-common-dir'],
@@ -61,13 +61,11 @@ describe('worktree utilities', () => {
     it('should resolve absolute git common dir paths (as seen in worktrees)', async () => {
       // Inside a worktree, git-common-dir is usually an absolute path to the main .git folder
       vi.mocked(execa).mockResolvedValue({
-        stdout: '/mock/project/.git\n',
+        stdout: path.resolve('/mock/project/.git') + '\n',
       } as never);
 
-      const result = await getProjectRootForWorktree(
-        '/mock/project/.gemini/worktrees/my-feature',
-      );
-      expect(result).toBe('/mock/project');
+      const result = await getProjectRootForWorktree('/mock/worktree');
+      expect(result).toBe(path.resolve('/mock/project'));
     });
 
     it('should fallback to cwd if git command fails', async () => {

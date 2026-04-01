@@ -169,13 +169,15 @@ describe('SandboxManager', () => {
 
     it('should handle case sensitivity correctly per platform', () => {
       vi.spyOn(os, 'platform').mockReturnValue('win32');
-      expect(getPathIdentity('/Workspace/Foo')).toBe('/workspace/foo');
+      expect(getPathIdentity('/Workspace/Foo')).toBe(
+        path.normalize('/workspace/foo'),
+      );
 
       vi.spyOn(os, 'platform').mockReturnValue('darwin');
-      expect(getPathIdentity('/Tmp/Foo')).toBe('/tmp/foo');
+      expect(getPathIdentity('/Tmp/Foo')).toBe(path.normalize('/tmp/foo'));
 
       vi.spyOn(os, 'platform').mockReturnValue('linux');
-      expect(getPathIdentity('/Tmp/Foo')).toBe('/Tmp/Foo');
+      expect(getPathIdentity('/Tmp/Foo')).toBe(path.normalize('/Tmp/Foo'));
     });
   });
 

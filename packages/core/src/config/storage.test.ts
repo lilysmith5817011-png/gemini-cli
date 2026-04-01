@@ -309,7 +309,9 @@ describe('Storage – additional helpers', () => {
         name: 'custom absolute path outside throws',
         customDir: '/absolute/path/to/plans',
         expected: '',
-        expectedError: `Custom plans directory '/absolute/path/to/plans' resolves to '/absolute/path/to/plans', which is outside the project root '${resolveToRealPath(projectRoot)}'.`,
+        expectedError: `Custom plans directory '/absolute/path/to/plans' resolves to '${resolveToRealPath(
+          path.resolve(projectRoot, '/absolute/path/to/plans'),
+        )}', which is outside the project root '${resolveToRealPath(projectRoot)}'.`,
       },
       {
         name: 'absolute path that happens to be inside project root',
