@@ -230,7 +230,11 @@ describe('SandboxManager Integration', () => {
             policy: { allowedPaths: [tempDir] },
           });
           const result2 = await runCommand(sandboxed2);
-          expect(result2.status).toBe(0);
+          expect({
+            status: result2.status,
+            stderr: result2.stderr,
+            stdout: result2.stdout,
+          }).toEqual({ status: 0, stderr: '', stdout: '' });
           expect(fs.existsSync(testFile)).toBe(true);
         } finally {
           if (fs.existsSync(testFile)) fs.unlinkSync(testFile);
